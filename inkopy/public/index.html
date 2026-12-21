@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teto RVC</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html { background: #d4d4da; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 520px;
+      margin: 48px auto;
+      padding: 0 16px;
+      color: #111111;
+      position: relative;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      
+      inset: 0;
+      background: url("/bg.jpg") center / cover no-repeat;
+      opacity: 0.15;
+      z-index: -1;
+      pointer-events: none;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 24px; }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: rgba(24, 24, 29, 1);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #2a2a33;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: #c8c8d2;
+    }
+    input[type="file"],
+    input[type="number"] {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #32323d;
+      background: #101014;
+      color: #f1f1f4;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #1d51e1;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #result { margin-top: 16px; display: none; flex-direction: column; gap: 10px; }
+    audio { width: 100%; }
+    a { color: #fb7185; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div style="display: grid;
+  place-items: center; margin-bottom: 2px;">
+     <span style="align-self: center; display: flex;">InkoPY</span>
+     <span>ssss</span>
+  </div>
+  <form id="form">
+    <label>
+      Audio File
+      <input type="file" name="audio" accept="audio/*" required />
+    </label>
+    <label>
+      Model Zip (.pth + .index)
+      <input type="file" name="model_zip" accept=".zip" required />
+    </label>
+    <label>
+      Pitch (semitones)
+      <input type="number" name="pitch" value="0" step="1" />
+    </label>
+    <button type="submit" id="submit">Convert</button>
+  </form>
+
+  <div id="result">
+    <audio id="player" controls></audio>
+    <a id="download" download="output.wav">Download output.wav</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script>
+    const form = document.getElementById("form");
+    const submitBtn = document.getElementById("submit");
+    const resultEl = document.getElementById("result");
+    const player = document.getElementById("player");
+    const download = document.getElementById("download");
+
+    function notify(text, type = "info") {
+      const colors = {
+        info: "#27272a",
+        success: "#16a34a",
+        error: "#dc2626",
+      };
+      Toastify({
+        text,
+        duration: 3500,
+        gravity: "top",
+        position: "right",
+        style: { background: colors[type] || colors.info },
+      }).showToast();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      resultEl.style.display = "none";
+      notify("Converting...", "info");
+
+      try {
+        const res = await fetch("/convert", {
+          method: "POST",
+          body: new FormData(form),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: res.statusText }));
+          throw new Error(err.detail || "Conversion failed");
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        download.href = url;
+        resultEl.style.display = "flex";
+        notify("Conversion complete!", "success");
+      } catch (err) {
+        notify(err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

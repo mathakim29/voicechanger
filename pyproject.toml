@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inkopy"
+version = "0.1.0"
+requires-python = "==3.10.*"
+dependencies = [
+  "setuptools<81",
+  "fastapi",
+  "uvicorn",
+  "python-multipart",
+  "inferrvc",
+  "soundfile",
+]
+
+[project.scripts]
+inkopy = "inkopy.index:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["inkopy"]

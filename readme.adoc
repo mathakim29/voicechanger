@@ -1,0 +1,57 @@
+= Inkopy
+
+A FastAPI web application and API for Retrieval-based Voice Conversion (RVC) powered by `inferrvc`.
+
+== Requirements
+
+* Python 3.10 (`==3.10.*`)
+* https://docs.astral.sh/uv/[uv] (recommended) or `pip`
+
+== Installation & Running
+
+Using `uv`:
+
+[source,bash]
+----
+uv sync
+uv run inkopy
+----
+
+Or with `pip`:
+
+[source,bash]
+----
+pip install -e .
+inkopy
+----
+
+The server starts on `http://0.0.0.0:9403`.
+
+== Usage
+
+=== Web UI
+
+Open `http://localhost:9403` in your browser to use the static web interface.
+
+=== API
+
+`POST /convert`
+
+Converts an uploaded audio file using an RVC model archive (`multipart/form-data`):
+
+* `audio` (file, required): Input audio file. Multi-channel audio is automatically mixed down to mono.
+* `model_zip` (file, required): A `.zip` archive containing both a `.pth` model file and a `.index` file.
+* `pitch` (integer, optional, default `0`): Pitch shift in semitones (`f0_up_key`).
+
+Returns the converted audio as `output.wav` (`audio/wav`).
+
+Example:
+
+[source,bash]
+----
+curl -X POST http://localhost:9403/convert \
+  -F "audio=@input.wav" \
+  -F "model_zip=@model.zip" \
+  -F "pitch=0" \
+  --output output.wav
+----
