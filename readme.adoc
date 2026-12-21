@@ -28,6 +28,9 @@ inkopy
 The server starts on `http://0.0.0.0:9403`.
 
 == Usage
+.Web interface
+video::demo.mp4[]
+
 
 === Web UI
 
